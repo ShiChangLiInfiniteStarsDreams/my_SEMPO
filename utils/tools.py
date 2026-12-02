@@ -120,9 +120,13 @@ class EarlyStopping:
             self.counter = 0
 
     def save_checkpoint(self, val_loss, model, path):
+        if int(os.environ.get("LOCAL_RANK", "0")) != 0:
+            return
         if self.verbose:
             print(f'Validation loss decreased ({self.val_loss_min:.6f} --> {val_loss:.6f}).  Saving model ...')
-        torch.save(model.state_dict(), path + '/' + 'checkpoint.pth')
+        state = model.state_dict()  # DDP 壳的 state_dict，键名带 module.
+        state = {k: v.cpu() for k, v in state.items()}
+        torch.save(state, path + '/' + 'checkpoint.pth')
         self.val_loss_min = val_loss
        
 

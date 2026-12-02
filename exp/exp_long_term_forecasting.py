@@ -311,7 +311,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             original_setting = setting
             setting = re.sub(r'_' + self.args.data + '_', '_UTSD_', setting)
             setting = re.sub(r'_pl' + str(self.args.pred_len) + '_', '_pl96_', setting)
-            print("os.path.join('./checkpoints/my_checkpoints/' + setting, 'checkpoint.pth')")
+            print(os.path.join('./checkpoints/my_checkpoints/' + setting, 'checkpoint.pth'))
             self.model.load_state_dict(torch.load(os.path.join('./checkpoints/my_checkpoints/' + setting, 'checkpoint.pth')))
             setting = original_setting
            

@@ -81,7 +81,7 @@ do
     --e_layers 3 \
     --d_layers 3 \
     --percent 100 \
-    --train_epochs 20 \
+    --train_epochs 1 \
     --pretrain_epochs 10 \
     --batch_size 2048 \
     --des 'Exp' \
@@ -95,5 +95,5 @@ do
     --patience 6 \
     --use_multi_gpu \
     --checkpoints ./checkpoints/my_checkpoints/ \
-    --itr 1 2>&1 | tee -a "logs/Pretrain/SEMPO_SwiGLU_DirBlanking_${data_name}_${seq_len}_${pred_len}_is_tuning.log"
+    --itr 1 2>&1 | tee -a "logs/Pretrain/SEMPO_SwiGLU_DirBlanking_${data_name}_${seq_len}_${pred_len}_is_tuning_参数加载错误bug.log"
 done
