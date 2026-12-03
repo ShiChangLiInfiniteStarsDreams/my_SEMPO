@@ -29,7 +29,7 @@ do
     --root_path ./dataset/$data_name/ \
     --data_path $data_name.npy \
     --model_id $data_name'_'$seq_len'_'$pred_len \
-    --model SEMPO_CL_SwiGLU_DirBlanking \
+    --model SEMPO_CL_SwiGLU \
     --data UTSD \
     --features M \
     --seq_len $seq_len \
@@ -69,7 +69,7 @@ do
     --root_path ./dataset/$data_name/ \
     --data_path $data_name.npy \
     --model_id $data_name'_'$seq_len'_'$pred_len \
-    --model SEMPO_SwiGLU_DirBlanking \
+    --model SEMPO_SwiGLU \
     --data UTSD \
     --features M \
     --seq_len $seq_len \

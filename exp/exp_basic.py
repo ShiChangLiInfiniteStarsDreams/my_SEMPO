@@ -1,4 +1,5 @@
 from models import SEMPO, SEMPO_CL, SEMPO_SwiGLU_DirBlanking
+from models import SEMPO_CL_SwiGLU, SEMPO_SwiGLU
 from models import SEMPO_CL_SwiGLU_DirBlanking
 # from models.moirai.module import MoiraiModule
 # from models.moirai_moe.module import MoiraiMoEModule
@@ -17,6 +18,8 @@ class Exp_Basic(object):
             'SEMPO_CL': SEMPO_CL,
             'SEMPO_CL_SwiGLU_DirBlanking': SEMPO_CL_SwiGLU_DirBlanking,
             'SEMPO_SwiGLU_DirBlanking': SEMPO_SwiGLU_DirBlanking,
+            "SEMPO_CL_SwiGLU": SEMPO_CL_SwiGLU,
+            'SEMPO_SwiGLU':SEMPO_SwiGLU
             # 'Moirai': MoiraiModule,
             # 'Moirai-MoE': MoiraiMoEModule,
             # 'Timer': AutoModelForCausalLM,
