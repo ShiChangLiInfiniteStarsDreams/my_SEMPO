@@ -3,6 +3,7 @@ from models import SEMPO_CL_SwiGLU, SEMPO_SwiGLU
 from models import SEMPO_CL_SwiGLU_DirBlanking
 from models import SEMPO_FAN
 from models import FAN_MultHorizon
+from models import FAN_720
 # from models.moirai.module import MoiraiModule
 # from models.moirai_moe.module import MoiraiMoEModule
 from transformers import AutoModelForCausalLM
@@ -24,6 +25,7 @@ class Exp_Basic(object):
             'SEMPO_SwiGLU':SEMPO_SwiGLU,
             'SEMPO_FAN': SEMPO_FAN,
             'FAN_MultHorizon': FAN_MultHorizon,
+            'FAN_720': FAN_720,
             # 'Moirai': MoiraiModule,
             # 'Moirai-MoE': MoiraiMoEModule,
             # 'Timer': AutoModelForCausalLM,
