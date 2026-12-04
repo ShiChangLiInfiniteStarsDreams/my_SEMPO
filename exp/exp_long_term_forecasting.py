@@ -45,16 +45,20 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         return data_set, data_loader
 
     def _fan_aux_loss(self, batch_y):
-        """FAN 非平稳分量监督 loss（仅 SEMPO_FAN 生效，其它模型返回 0）。"""
+        """FAN 非平稳分量监督 loss（仅 SEMPO_FAN / FAN_MultHorizon 生效，其它模型返回 0）。"""
         model = self.model.module if hasattr(self.model, 'module') else self.model
         if not hasattr(model, 'fan_loss'):
             return torch.zeros((), device=self.device)
         if self.args.head_type == 'prediction':
             true = batch_y.to(self.device)
-        else:
-            # head_type='pretrain' 时 batch_y 是 list，取 pred_len 视界对应的目标
-            j = self.args.horizon_lengths.index(self.args.pred_len)
-            true = batch_y[j][:, -self.args.pred_len:, :].to(self.device)
+            return model.fan_loss(true)
+        # head_type='pretrain'：batch_y 是 list（每个 horizon 一个 target）
+        if hasattr(model, 'fan_loss_multi'):
+            true_list = [y.to(self.device) for y in batch_y]
+            return model.fan_loss_multi(true_list)
+        # 其它只有单 horizon 的模型（SEMPO_FAN）：取 pred_len 视界对应的目标
+        j = self.args.horizon_lengths.index(self.args.pred_len)
+        true = batch_y[j][:, -self.args.pred_len:, :].to(self.device)
         return model.fan_loss(true)
 
     def _select_optimizer(self):
