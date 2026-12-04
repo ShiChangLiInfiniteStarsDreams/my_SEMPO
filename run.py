@@ -63,6 +63,9 @@ if __name__ == '__main__':
     parser.add_argument('--head_type', default='prediction', type=str, help='head type of different task')
     parser.add_argument('--domain_len', type=int, help='the number of domain', default=128)
 
+    # FAN (Frequency Adaptive Normalization) —— only used by model=SEMPO_FAN
+    parser.add_argument('--fan_topk', type=int, default=20, help='FAN top-K dominant frequency components')
+
     # optimization
     parser.add_argument('--num_workers', type=int, default=10, help='data loader num workers')
     parser.add_argument('--itr', type=int, default=1, help='experiments times')

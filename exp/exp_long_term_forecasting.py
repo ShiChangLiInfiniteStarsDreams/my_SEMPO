@@ -44,6 +44,19 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         data_set, data_loader = data_provider(self.args, flag)
         return data_set, data_loader
 
+    def _fan_aux_loss(self, batch_y):
+        """FAN 非平稳分量监督 loss（仅 SEMPO_FAN 生效，其它模型返回 0）。"""
+        model = self.model.module if hasattr(self.model, 'module') else self.model
+        if not hasattr(model, 'fan_loss'):
+            return torch.zeros((), device=self.device)
+        if self.args.head_type == 'prediction':
+            true = batch_y.to(self.device)
+        else:
+            # head_type='pretrain' 时 batch_y 是 list，取 pred_len 视界对应的目标
+            j = self.args.horizon_lengths.index(self.args.pred_len)
+            true = batch_y[j][:, -self.args.pred_len:, :].to(self.device)
+        return model.fan_loss(true)
+
     def _select_optimizer(self):
         # if self.args.use_weight_decay:
         #     model_optim = optim.Adam(self.model.parameters(), lr=self.args.learning_rate,
@@ -126,7 +139,10 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                             y = y.detach().cpu()
                             pre_loss = pre_loss + criterion(o, y)
                         loss = pre_loss + criterion(recons, batch_x)
-                   
+                    
+                    # FAN 非平稳分量监督 loss（仅 SEMPO_FAN 生效，其它模型返回 0）
+                    loss = loss + self._fan_aux_loss(batch_y).detach().cpu()
+
                     loss = loss.detach().cpu()
                     total_loss.append(loss)
                     total_count.append(batch_x.shape[0])
@@ -327,6 +343,13 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if not os.path.exists(path) and int(os.environ.get("LOCAL_RANK", "0")) == 0:
             os.makedirs(path)
 
+        # 断点续训：仅 UTSD MoP 微调(train=0)时，若已有 checkpoint 则先加载，避免崩溃重跑丢进度
+        if not train:
+            checkpoint_path = os.path.join(path, 'checkpoint.pth')
+            if os.path.exists(checkpoint_path):
+                print('resuming from checkpoint:', checkpoint_path)
+                self.model.load_state_dict(torch.load(checkpoint_path, map_location='cpu'))
+
         time_now = time.time()
 
         train_steps = len(train_loader)
@@ -389,7 +412,10 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                         y = y[:, -self.args.horizon_lengths[j]:, f_dim:].to(self.device)
                         pre_loss = pre_loss + criterion(o, y)
                     loss = pre_loss + criterion(recons, batch_x)
-                               
+
+                # FAN 非平稳分量监督 loss（仅 SEMPO_FAN 生效，其它模型返回 0）
+                loss = loss + self._fan_aux_loss(batch_y)
+
                 loss_val += loss
                 count += 1
                    
