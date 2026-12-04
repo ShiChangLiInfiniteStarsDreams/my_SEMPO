@@ -81,7 +81,7 @@ do
     --e_layers 3 \
     --d_layers 3 \
     --percent 100 \
-    --train_epochs 1 \
+    --train_epochs 20 \
     --pretrain_epochs 10 \
     --batch_size 2048 \
     --des 'Exp' \
